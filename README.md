@@ -1,5 +1,7 @@
 # 🗓️ HairConcept — Sistema de Gestão para Salão de Beleza
 
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+
 Aplicação web de gestão para salões de beleza: agenda de atendimentos, cadastro de clientes, equipe de profissionais, controle de produtos e vendas, comissões, avaliações e planos de assinatura.
 
 O projeto é **multiestabelecimento**: cada salão tem seu próprio registro no banco e seus próprios dados, isolados por Row Level Security.
