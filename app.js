@@ -262,6 +262,7 @@ function mensagemAmigavel(err) {
     if (txt.indexOf('row-level security') >= 0) return 'Voce nao tem permissao para esta acao. Saia e entre de novo.';
     if (txt.indexOf('jwt') >= 0 || txt.indexOf('session') >= 0) return 'Sua sessao expirou. Saia e entre de novo.';
     if (txt.indexOf('failed to fetch') >= 0 || txt.indexOf('network') >= 0) return 'Sem conexao com o servidor. Confira a internet e tente de novo.';
+    if (txt.indexOf('not confirmed') >= 0 || txt.indexOf('email_not_confirmed') >= 0) return 'Falta confirmar o e-mail. Abra o e-mail que enviamos (veja o spam) e toque em confirmar.';
     if (txt.indexOf('invalid login') >= 0 || txt.indexOf('credentials') >= 0) return 'E-mail ou senha incorretos.';
     if (txt.indexOf('user already registered') >= 0) return 'Este e-mail ja tem uma conta. Use Esqueci minha senha.';
     return 'Nao consegui concluir agora. Tente de novo em instantes.';
@@ -796,6 +797,15 @@ const Auth = {
     // ---------- Criar conta ----------
     async criarConta(event) {
         event.preventDefault();
+        // Evita toque duplo no celular (varios cadastros iguais ao mesmo tempo davam erro 500)
+        if (this._criandoConta) return;
+        this._criandoConta = true;
+        const botaoCad = event.submitter || document.querySelector('#modal-cadastro button[type="submit"]');
+        if (botaoCad) botaoCad.disabled = true;
+        try { await this._criarContaPasso(); }
+        finally { this._criandoConta = false; if (botaoCad) botaoCad.disabled = false; }
+    },
+    async _criarContaPasso() {
         const nomeSalao = document.getElementById('cad-nome-salao').value.trim();
         const email = document.getElementById('cad-email').value.trim();
         const senha = document.getElementById('cad-senha').value;
@@ -811,13 +821,25 @@ const Auth = {
         }
 
         try {
-            const { data, error } = await supabaseClient.auth.signUp({ email, password: senha });
+            const { data, error } = await supabaseClient.auth.signUp({
+                email, password: senha,
+                options: {
+                    // o link do e-mail volta para ESTE site e o nome do salao viaja junto,
+                    // mesmo que o e-mail seja aberto em outro navegador/aparelho
+                    emailRedirectTo: window.location.origin + window.location.pathname,
+                    data: { nome_salao: nomeSalao }
+                }
+            });
             if (error) {
                 UI.showToast(mensagemAmigavel(error), 'error');
                 return;
             }
             if (!data.user) {
                 UI.showToast('Não foi possível criar a conta. Tente novamente.', 'error');
+                return;
+            }
+            if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                UI.showToast('Este e-mail já tem cadastro. Use "Esqueci minha senha" se não lembra a senha.', 'error');
                 return;
             }
 
@@ -829,7 +851,7 @@ const Auth = {
                 if (erroEstab) console.error('Erro ao criar salão:', erroEstab);
             } else {
                 localStorage.setItem('hairconcept_nome_novo_salao', nomeSalao);
-                UI.showToast('Conta criada! Confirme o e-mail que enviamos e depois entre.');
+                UI.showToast('Conta criada! Abra o e-mail que enviamos (veja também o spam), toque em confirmar e depois entre.');
                 this.fecharModal('modal-cadastro');
                 return;
             }
@@ -1138,7 +1160,7 @@ const App = {
                 return;
             }
             if (!estab) {
-                const nomePadrao = localStorage.getItem('hairconcept_nome_novo_salao') || '';
+                const nomePadrao = localStorage.getItem('hairconcept_nome_novo_salao') || ((session.user.user_metadata && session.user.user_metadata.nome_salao) || '');
                 localStorage.removeItem('hairconcept_nome_novo_salao');
                 const { data: newEstab, error: createErr } = await supabaseClient
                     .from('estabelecimentos')
