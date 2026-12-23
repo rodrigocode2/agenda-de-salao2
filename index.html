@@ -226,6 +226,13 @@ tailwind.config = {
     </button>
 
     <p class="hc-side-grupo">Sistema</p>
+    <button type="button" id="hc-btn-chat" class="hc-side-item" data-aba="aba-central-chat">
+      <i class="fa-solid fa-comments"></i><span>Chat</span>
+      <span id="hc-badge-chat" class="hc-side-badge hidden">0</span>
+    </button>
+    <button type="button" id="hc-btn-central" class="hc-side-item" data-aba="aba-central">
+      <i class="fa-solid fa-sliders"></i><span>Central de Configurações</span>
+    </button>
     <button type="button" class="hc-side-item admin-only" data-aba="aba-gestao" data-espaco="config-salao" onclick="irGestao('config-salao')">
       <i class="fa-solid fa-gear"></i><span>Configurações</span>
     </button>
@@ -1933,6 +1940,7 @@ handleParticles();
 <script src="app.js"></script>
 <script src="agenda.js"></script>
 <script src="caixa.js"></script>
+<script src="central.js"></script>
 <script>
 // ============================================================
 // ACESSIBILIDADE — vale nos dois perfis (salão e profissional).

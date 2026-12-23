@@ -5032,7 +5032,10 @@ const App = {
         const whatsapp = pega(['cfg-whatsapp', 'config-whatsapp']);
         const endereco = pega(['cfg-endereco', 'config-endereco']);
         const instagram = pega(['cfg-instagram', 'config-instagram']);
-        const facebook = pega(['config-facebook']);
+        // So envia o Facebook quando o campo existe na tela; a tela nova nao tem
+        // esse campo e gravar vazio apagaria o que ja estava salvo.
+        const campoFacebook = document.getElementById('config-facebook');
+        const facebook = campoFacebook ? campoFacebook.value.trim() : undefined;
         // Campos novos da tela de configuracao: cidade, uf, cep
         const cidade = pega(['cfg-cidade']);
         const uf = pega(['cfg-uf']);
