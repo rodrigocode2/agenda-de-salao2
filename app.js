@@ -4655,6 +4655,23 @@ const App = {
             UI.showToast(mensagemAmigavel(e), 'error');
         }
     },
+    // Manda pelo WhatsApp o link que ja abre o login do profissional com o salao preenchido.
+    async enviarAcesso(estabId, nome) {
+        // A janela abre antes da consulta para o navegador do celular nao bloquear.
+        const janela = window.open('', '_blank');
+        const { data } = await supabaseClient.from('estabelecimentos').select('nome_salao').eq('id', estabId).maybeSingle();
+        if (!data || !data.nome_salao) {
+            if (janela) janela.close();
+            UI.showToast('Não consegui ler o nome do salão. Tente de novo.', 'error');
+            return;
+        }
+        const link = location.origin + location.pathname + '?salao=' + encodeURIComponent(data.nome_salao);
+        const texto = 'Oi, ' + nome + '! Para ver sua agenda:\n1. Abra ' + link +
+            '\n2. Em "Seu nome", escreva: ' + nome +
+            '\n3. Digite sua chave de 11 números\n4. Toque em "Entrar na Agenda"';
+        const url = 'https://wa.me/?text=' + encodeURIComponent(texto);
+        if (janela) janela.location.href = url; else location.href = url;
+    },
     async renderListaProfissionais() {
         const lista = document.getElementById('lista-profissionais');
         if (!lista) return;
@@ -4701,12 +4718,19 @@ const App = {
                 pcargo.textContent = p.cargo || '';
                 const pcpf = document.createElement('p');
                 pcpf.className = 'text-[9px] text-zinc-500';
-                pcpf.textContent = 'CPF: ' + (p.cpf || '');
+                pcpf.textContent = 'Chave: ' + (p.cpf || '');
                 info.appendChild(h4); info.appendChild(pcargo); info.appendChild(pcpf);
                 esquerda.appendChild(img); esquerda.appendChild(info);
 
                 const acoes = document.createElement('div');
                 acoes.className = 'flex items-center gap-2 flex-wrap';
+
+                const btnConvite = document.createElement('button');
+                btnConvite.type = 'button';
+                btnConvite.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase transition cursor-pointer';
+                btnConvite.textContent = 'Enviar acesso';
+                btnConvite.onclick = () => this.enviarAcesso(estabId, p.nome);
+                acoes.appendChild(btnConvite);
 
                 const btnEditar = document.createElement('button');
                 btnEditar.className = 'px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/15 text-zinc-300 hover:bg-zinc-800 text-xs font-bold uppercase transition cursor-pointer';
