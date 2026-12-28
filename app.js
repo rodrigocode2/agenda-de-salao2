@@ -4315,10 +4315,8 @@ const App = {
         try {
             const estabId = await this.obterEstabId();
             if (!estabId) return;
-            const { data, error } = await supabaseClient
-                .from('cursos').select('*')
-                .eq('estabelecimento_id', estabId)
-                .order('titulo', { ascending: true });
+            // O profissional nao le a tabela direto: a funcao do banco entrega os cursos.
+            const { data, error } = await supabaseClient.rpc('cursos_do_salao', { pestab: estabId });
             if (error) throw error;
             this.desenharCursosProf(data || []);
         } catch (e) {
@@ -5246,6 +5244,10 @@ const UI = {
 if (typeof UI.trocarTipoAvaliacao !== 'function' && typeof App.trocarTipoAvaliacao === 'function') {
     UI.trocarTipoAvaliacao = function () { return App.trocarTipoAvaliacao.apply(App, arguments); };
 }
+// Estas funcoes foram escritas dentro de Auth, mas quem chama e o menu (UI) e a
+// area do profissional (App). Copiar a propria funcao faz o 'this' apontar certo.
+['irPara', 'irParaGestao', 'marcarLateral', 'toggleSidebar'].forEach(function (n) { UI[n] = Auth[n]; });
+App.abrirAreaProf = Auth.abrirAreaProf;
 window.hcUI = UI;
 try { if (window.UI && window.UI._registrar) window.UI._registrar(UI); } catch (e) {}
 
