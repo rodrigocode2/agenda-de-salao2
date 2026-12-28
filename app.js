@@ -2061,12 +2061,16 @@ const App = {
                 const btnMais = document.createElement('button');
                 btnMais.className = 'px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 text-xs font-bold uppercase transition cursor-pointer';
                 btnMais.textContent = '+1';
-                btnMais.onclick = () => this.registrarPontoProf(item.id, 'mais', sel.value.split('|')[1]);
+                btnMais.onclick = () => tipo === 'cli'
+                    ? this.registrarPontoCliente(item.id, 1, item.nome, sel.value.split('|')[1])
+                    : this.registrarPontoProf(item.id, 'mais', sel.value.split('|')[1]);
 
                 const btnMenos = document.createElement('button');
                 btnMenos.className = 'px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 text-xs font-bold uppercase transition cursor-pointer';
                 btnMenos.textContent = '−1';
-                btnMenos.onclick = () => this.registrarPontoProf(item.id, 'menos', sel.value.split('|')[1]);
+                btnMenos.onclick = () => tipo === 'cli'
+                    ? this.registrarPontoCliente(item.id, -1, item.nome, sel.value.split('|')[1])
+                    : this.registrarPontoProf(item.id, 'menos', sel.value.split('|')[1]);
 
                 linha.appendChild(sel); linha.appendChild(btnMais); linha.appendChild(btnMenos);
 
@@ -2289,7 +2293,7 @@ const App = {
     // pode parar para escolher opcao no meio do movimento.
     // Votar de novo SUBSTITUI o voto anterior (regra do voto unico).
     // Voto da cliente: nota de -1 ate 5. Cada registro SOMA na nota dela.
-    async registrarPontoCliente(clienteId, nota, nomeCliente) {
+    async registrarPontoCliente(clienteId, nota, nomeCliente, motivo) {
         if (!clienteId) { UI.showToast('Cliente nao identificada.', 'error'); return; }
         const n = Math.max(-1, Math.min(5, Number(nota)));
         if (isNaN(n)) { UI.showToast('Nota invalida.', 'error'); return; }
@@ -2301,7 +2305,7 @@ const App = {
                 p_cliente_id: clienteId,
                 p_nota: n,
                 p_tipo: n < 0 ? 'menos' : 'mais',
-                p_obs: n < 0 ? 'Cliente deu trabalho' : (n >= 4 ? 'Cliente elogiada' : 'Cliente boa')
+                p_obs: motivo ? motivo : n < 0 ? 'Cliente deu trabalho' : (n >= 4 ? 'Cliente elogiada' : 'Cliente boa')
             });
             if (error) throw error;
             UI.showToast((nomeCliente || 'Cliente') + ': nota ' + (n > 0 ? '+' + n : n) + ' registrada.');
